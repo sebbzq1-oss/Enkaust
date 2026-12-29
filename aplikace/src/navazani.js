@@ -1,0 +1,33 @@
+'use strict';
+// Věty, které navazují na to, co se právě stalo: „ne, ten druhý“, „řekni to jednou větou“, „v druhém okně pusť…“, „napiš tam vtip“.
+const { bez } = require('./jasne-slova');
+const U = '(?:(?:prosim|prosim te|hele|enkauste|enkaust|a|tak|muzes|mohl bys|ted|jo)(?: mi)? )*', R = s => new RegExp(`^${U}(?:${s})$`), RADA = [['prvni', 0], ['druh', 1], ['treti', 2], ['ctvrt', 3], ['pat', 4], ['sest', 5], ['sedm', 6], ['osm', 7], ['posledni', -1]], poradi = s => RADA.find(([k]) => s.startsWith(k))?.[1];
+const TVAR = [['jednou vetou|v jedne vete|jednou vetickou', 'Shrň to do jedné věty.'], ['kratsi|kratceji|strucneji|strucne|ve zkratce|kratce', 'Řekni to samé stručněji, nejvýš dvěma větami.'], ['jednoduse|jednoduseji|jednoduchymi slovy|lidsky|polopate|jako decku|jako diteti|srozumitelneji', 'Vysvětli to samé úplně jednoduše, běžnými slovy bez odborných výrazů.'], ['podrobneji|vic|do detailu|detailneji', 'Rozveď to podrobněji, drž se toho, co v textu je.'], ['bodech|v bodech|do bodu|po bodech', 'Přepiš to do přehledných bodů, každý na vlastní řádek s „- “ na začátku.']], jazyk = { anglick: 'angličtiny', nemeck: 'němčiny', polsk: 'polštiny', slovensk: 'slovenštiny', spanelsk: 'španělštiny', francouzsk: 'francouzštiny', italsk: 'italštiny', rusk: 'ruštiny', cesk: 'češtiny' };
+const DILO = 'vtip\\w*|basnick\\w*|basen|basne|pohadk\\w*|rikank\\w*|hadank\\w*|vers\\w*|(?:hezk\\w+ |vtipn\\w+ |kratk\\w+ )?(?:prani|blahoprani|gratulac\\w*|pozdrav|popisek|podekovani|omluv\\w*|pozvank\\w*|recenz\\w*|clanek|clanecek|prispevek|inzerat\\w*|esej|uvah\\w*|slohovk\\w*|slogan\\w*|motivacni dopis|reklamac\\w*|stiznost\\w*|vypoved\\w*|zadost\\w*)';
+function poznej(veta) {
+  const t = veta.trim().replace(/[.!?…]+$/, '').replace(/,/g, ' ').replace(/ +/g, ' '), n = bez(t), ocas = c => t.slice(t.length - c.length).trim(); let m;
+  if (m = R('(?:otevri|dej|udelej|zaloz)(?: mi)? (?:novou|dalsi|novej) (?:zalozku|kartu|panel) a (?:(?:v ni|tam|do ni|na ni)(?: mi)? )?(?:najdi|vyhledej|hledej|najit|vygoogli|zadej|napis)(?: (?:mi|tam|v ni|do ni|neco o))* (.+)').exec(n)) { const c = ocas(m[1]); return { typ: 'web', url: 'https://www.google.com/search?q=' + encodeURIComponent(c), popis: c, kam: 'zalozka', hledej: c }; }
+  if (m = R('(?:v|ve|na|do) (?:tom )?(lev\\w+|prav\\w+|druh\\w+|vedlejsi\\w*|horni\\w*|dolni\\w*|spodni\\w*) okn\\w+ (?:mi )?(.{4,})').exec(n)) { const k = m[1]; return { typ: 'vOkne', kde: /^lev/.test(k) ? 'leve' : /^prav/.test(k) ? 'prave' : /^hor/.test(k) ? 'horni' : /^(?:dol|spod)/.test(k) ? 'dolni' : 'druhe', text: ocas(m[2]) }; }
+  if (m = R(`(?:napis|vymysli|sloz|sepis)(?: (?:mi|tam|sem|nejak\\w*|jeden|jednu|nam))* (?:(?:nejak\\w*|jeden|jednu) )?((?:${DILO})(?: (?:o|k|ke|pro|na|za|s|se|od|do)\\b.+)?)`).exec(n)) return { typ: 'sepis', tvorba: true, ukol: `Napiš: ${ocas(m[1])}. Česky, přirozeně, gramaticky správně a bez komentáře kolem.${/basn|vers|rikank/.test(m[1]) ? ' Čtyři až osm krátkých veršů, sousední řádky se rýmují a každý dává smysl, žádný se neopakuje.' : ''}` };
+  if (m = R('(?:ne |tamten |spis |radsi |radeji |myslel jsem |myslim |otevri |klikni na |dej )*(?:ten|tu|to|toho) (prvni|druh\\w+|treti\\w*|ctvrt\\w+|pat\\w+|sest\\w+|sedm\\w+|osm\\w+|posledni)(?: (?:vysledek|odkaz|video|nabidku|stranku|clanek))?').exec(n)) { const p = poradi(m[1]); if (p != null && !/^(?:otevri|klikni)/.test(n)) return { typ: 'tenDalsi', poradi: p, text: t }; }
+  if (m = R('mluv(?: na me| se mnou)? (zensky\\w*|muzsky\\w*)(?: hlas\\w*)?|(?:zmen|prepni|dej)(?: (?:mi|si|ten))* hlas na (zensky|muzsky|zenu|muze)|(?:chci|dej mi) (zensky|muzsky) hlas').exec(n)) return { typ: 'hlasKdo', zena: /^zen/.test(m[1] || m[2] || m[3]) };
+  if (m = R('(?:(?:rekni|zopakuj|vysvetli|napis|shrn|dej|podej)(?: (?:mi|to|jeste|znovu|tu odpoved))* )(.+)').exec(n) || R('(?:muzes to )?(?:udelej|udelat) z toho (body)').exec(n)) { const c = m[1] === 'body' ? 'do bodu' : m[1].replace(/^(?:trochu|jeste|vic|o neco) (?=\w)/, ''), v = TVAR.find(([k]) => new RegExp(`^(?:${k})$`).test(c)); if (v) return { typ: 'zPosledni', ukol: v[1] }; }
+  if (/^(?:a )?jednou vetou$|^(?:a )?(?:strucne|kratsi|kratceji|jednoduseji|polopate)$/.test(n)) return { typ: 'zPosledni', ukol: TVAR.find(([k]) => new RegExp(`(?:^|\\|)${n.replace(/^a /, '')}(?:\\||$)`).test(k))[1] };
+  if (m = R('(?:rekni|zopakuj|napis)(?: mi)? to(?: jeste| jeste jednou| znovu)? (?:v|ve|do|na|po )?\\s?(anglick|nemeck|polsk|slovensk|spanelsk|francouzsk|italsk|rusk|cesk)\\w*').exec(n) || R('(?:rekni|zopakuj)(?: mi)? to(?: jeste)? do (anglictin|nemcin|polstin|slovenstin|spanelstin|francouzstin|italstin|rustin|cestin)\\w*').exec(n)) { const k = Object.keys(jazyk).find(x => m[1].slice(0, 3) === x.slice(0, 3)); if (k) return { typ: 'zPosledni', ukol: `Přelož text do ${jazyk[k]}. Napiš jen překlad.` }; }
+  return null;
+}
+function tovarna(d) {
+  let odp = null; const A = () => d.AKCE();
+  return {
+    posledni: () => odp && Date.now() - odp.kdy < 15 * 60e3 ? odp.t : '',
+    odpoved: t => { if (t && t.length > 12) odp = { t, kdy: Date.now() }; },
+    AKCE: {
+      // označený text má přednost, jinak poslední odpověď; nic z toho = obyčejná věta pro mozek
+      zPosledni: async a => { const o = await d.oznaceny().catch(() => ''), t = o && o.length > 25 && !/^https?:\S+$/.test(o) ? o : odp && Date.now() - odp.kdy < 15 * 60e3 ? odp.t : ''; if (!t && /bod|shr|vetou|strucn|kratk|kratce|zkrat/.test(bez(a.ukol)) && d.okno?.()) return d.AKCE().zeStranky({ druh: 'shrn', kolik: /vetou/.test(bez(a.ukol)) ? 1 : 0, v: /bod/.test(bez(a.ukol)) ? 'bodech' : 'vetach' }); if (!t) return 'Nemám co upravit, nejdřív se mě na něco zeptej nebo označ text'; if (!d.umiMyslet()) return d.BEZ_MOZKU(); return d.ai(async s => ({ dlouhe: await d.mozek().text(/Přelož/.test(a.ukol) ? a.ukol : a.ukol + ' Piš česky. Čísla, letopočty a jména opiš přesně, nic nepřidávej.', t, s) })); },
+      vOkne: async a => { if (d.NASUCHO) return 'V druhém okně: ' + a.text; const v = await A().oknoVyber({ typ: 'oknoVyber', akce: 'dopredu', kde: a.kde, co: '', znovu: true }); if (/nevidím|není/i.test(String(v || ''))) return v; await d.spi(150); return d.proved(a.text); },
+      tenDalsi: async a => { const n = d.nalez(); if (!n) return d.umiMyslet() ? A().ai({ text: a.text }) : 'Nevím, který myslíš'; const w = d.okno(); if (!d.NASUCHO && w && n.url) { const adr = await d.adresa(w.h).catch(() => ''); if (adr && !d.stejna(adr, n.url)) { await A().klavesa({ k: 'alt+left', hlaska: '' }); await d.spi(700); } } return A().otevriNalez({ typ: 'otevriNalez', co: '', poradi: a.poradi }); },
+      hlasKdo: a => { d.hlas(a.zena ? 'F1' : 'M1'); return a.zena ? 'Budu mluvit ženským hlasem' : 'Budu mluvit mužským hlasem'; }
+    }
+  };
+}
+module.exports = { poznej, tovarna };

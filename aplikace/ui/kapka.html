@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><title>Enkaust</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: data:; img-src 'self' data:">
+<link rel="stylesheet" href="kapka.css"></head><body>
+<svg width="0" height="0" aria-hidden="true" id="filtry"></svg>
+<div id="sc"><canvas id="goo"></canvas><canvas id="cv"></canvas></div>
+<div id="minutky"></div>
+<div id="deska" class="pryc"><div id="text" role="status" aria-live="polite"></div><div id="tl"></div></div>
+<div id="nabidka" class="pryc" role="menu"></div>
+<form id="psat" class="pryc"><input id="pole" type="text" placeholder="Napiš příkaz" autocomplete="off" spellcheck="false" aria-label="Příkaz"></form>
+<script src="vad/ort.wasm.min.js"></script><script src="vad/bundle.min.js"></script><script src="vzhledy.js"></script><script src="kapka.js"></script></body></html>

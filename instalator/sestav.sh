@@ -1,0 +1,3 @@
+# sestaví instalátor překladačem, který je součástí Windows
+cd "$(dirname "$0")"; F=/c/Windows/Microsoft.NET/Framework64/v4.0.30319; W="$(cygpath -w $F)"; cp ../aplikace/ui/ikona.ico ikona.ico; mkdir -p hotovo
+"$F/csc.exe" -nologo -optimize -codepage:65001 -target:winexe -out:hotovo/Enkaust-instalator.exe -win32icon:ikona.ico -win32manifest:spoustec.manifest -resource:okno.xaml,okno.xaml -resource:soupis.json,soupis.json -resource:ikona.ico,ikona.ico -r:"$W\\WPF\\PresentationFramework.dll" -r:"$W\\WPF\\PresentationCore.dll" -r:"$W\\WPF\\WindowsBase.dll" -r:"$W\\System.Xaml.dll" -r:System.Web.Extensions.dll -r:System.IO.Compression.dll -r:System.IO.Compression.FileSystem.dll -r:Microsoft.CSharp.dll spoustec.cs && ls -la hotovo/*.exe

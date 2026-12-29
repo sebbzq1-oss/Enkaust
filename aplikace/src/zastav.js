@@ -1,0 +1,6 @@
+// Pokyn k zastavení, když program zrovna něco dělá. Bere se široce: zbytečné zastavení nevadí, přehlédnuté ano. Text už je bez háčků a malými písmeny.
+const STUJ = /^(?:stop\w{0,2}|stopni\w*|zastav\w{0,2}|prestan\w{0,2}|stuj|stoj|halt|pockej\w{0,2}|dost|staci|neklikej|nesahej|nepokracuj|nedelej|nepis|nech|zrus|vykasli|ruce|konec)$/;
+const VETA = /\bstop\b|\bstopni\b|\bzastav(?:te|it)?\b|\bprestan(?:te)?\b|\b(?:stuj|stoj|halt)\b|\bpockej\b|\bdost\b|\b(?:to|uz) staci\b|^staci\b|\bneklikej\b|\bnesahej\b|\bnepokracuj\b|\bnepis\b|\bnedelej (?:to|nic|uz)\b|\bnic (?:uz )?nedelej\b|\bnech (?:toho|to|ho)(?: \w+)?(?: byt)?$|\bzrus (?:to|vsechno)\b|\bvykasli se\b|\bruce pryc\b|\bkonec\b/;
+const JINE = /\b(?:hudb|pisnic|pisen|video|film|prehrav|radi[oa]|minutk|casovac|budik|stopk|diktov|zapis|nahrav)/, POVEL = /^(?:otevri|najdi|pust|napis|klikni|klepni|vyhledej|pridej|co|kde|jak|kdo|kdy|kolik|proc|rekni|precti|prehraj|posli|zapis|ukaz)\b/;
+function jeStop(t) { const w = String(t || '').replace(/[^a-z0-9 ]+/g, ' ').trim().split(/\s+/).filter(Boolean); if (!w.length || w.length > 8) return false; const v = w.join(' '); if (/^ne(?: ne)+$/.test(v)) return true; if (JINE.test(v) || POVEL.test(v)) return false; return VETA.test(v) && w.slice(0, 5).some(x => STUJ.test(x)); }
+module.exports = { jeStop };

@@ -1,0 +1,13 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Nahrávač</title><script>
+// skryté okno, které nahrává obrazovku nebo mikrofon a po vteřinách to ukládá rovnou na disk (po pádu zůstane, co už bylo nahrané)
+const fs = require('node:fs'); let R, S, fd, fronta = Promise.resolve(), B = 0, chyba = '';
+async function start(o) {
+  const mik = () => navigator.mediaDevices.getUserMedia({ audio: true });
+  if (o.zvuk) S = await mik(); else { S = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, width: { max: 7680 }, height: { max: 7680 } }, audio: o.system !== false }).catch(async e => { if (o.system === false) throw e; return navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, width: { max: 7680 }, height: { max: 7680 } }, audio: false }); }); if (o.mikrofon) { const c = new AudioContext(), d = c.createMediaStreamDestination(); for (const s of [S, await mik()]) if (s.getAudioTracks().length) c.createMediaStreamSource(s).connect(d); S = new MediaStream([...S.getVideoTracks(), ...d.stream.getAudioTracks()]); } }
+  const M = o.zvuk ? ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus'] : ['video/mp4;codecs=avc1.640033,mp4a.40.2', 'video/mp4;codecs=avc1.42E033,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus'], typ = M.find(x => MediaRecorder.isTypeSupported(x)), pri = /mp4/.test(typ) ? (o.zvuk ? 'm4a' : 'mp4') : 'webm', c = o.soubor + '.' + pri;
+  fd = fs.openSync(c, 'w'); R = new MediaRecorder(S, { mimeType: typ, videoBitsPerSecond: 8e6, audioBitsPerSecond: 160e3 });
+  R.ondataavailable = e => { if (e.data.size) fronta = fronta.then(async () => { const b = Buffer.from(await e.data.arrayBuffer()); fs.writeSync(fd, b); B += b.length; }).catch(x => { chyba = x.message; }); }; R.onerror = e => { chyba = e.error?.message || 'nahrávání selhalo'; }; S.getTracks().forEach(t => t.onended = () => { document.title = 'KONEC'; });
+  await new Promise((ok, ne) => { R.onstart = ok; R.start(1000); setTimeout(() => ne(new Error('nahrávání se nerozběhlo')), 6000); }); return { soubor: c, typ, zvuk: S.getAudioTracks().length > 0 };
+}
+async function stop() { if (R && R.state !== 'inactive') await new Promise(ok => { R.onstop = ok; R.stop(); }); await fronta; S?.getTracks().forEach(t => t.stop()); if (fd != null) fs.closeSync(fd); fd = null; return { bajtu: B, chyba }; }
+</script>

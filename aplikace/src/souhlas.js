@@ -1,0 +1,5 @@
+// Souhlas s věcí, která nejde vrátit. Platí, jen když CELÁ odpověď znamená „ano“; jediné slovo navíc („jasně že ne“, „ano, ale počkej“) znamená ne.
+const ANO = /^(?:ano|jo|joo|jojo|yes|jasne|jasnacka|jiste|samozrejme|ok|okej|okay|oukej|potvrzuju|potvrzuji|potvrd|potvrdit|souhlas|souhlasim|muzes|urcite|klidne|posli|poslat|odesli|odeslat|rozhodne)$/, VATA = /^(?:to|tak|a|prosim|te|uz|hned|ted|ho|ji|je|na|teda|tam|klikni|udelej|pokracuj|stiskni|dekuju|dekuji|diky|chci|sedi|spravne)$/;
+// navic = slova, která souhlas znamenají jen u téhle otázky, třeba „smaž“ u mazání
+const jeSouhlas = (t, navic) => { const w = String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean); if (!w.length || w.length > 6 || /\?/.test(String(t))) return false; const a = x => ANO.test(x) || !!navic?.test(x); if (w[0] === 'no') w.shift(); /* „no jasně“ ano, „ok, no“ ne */ return w.some(a) && w.every(x => a(x) || VATA.test(x)); };
+module.exports = { jeSouhlas };

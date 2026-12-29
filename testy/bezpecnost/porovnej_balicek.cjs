@@ -1,0 +1,4 @@
+// Je v balíčku (app.asar) přesně to, co ve zdroji? Pouští se Electronem jako obyčejný Node, ten do app.asar vidí: ELECTRON_RUN_AS_NODE=1 electron porovnej_balicek.cjs <app.asar>
+const fs = require('node:fs'), path = require('node:path'), f = process.argv[2], K = path.join(__dirname, '../../aplikace'); let n = 0, zle = 0;
+const projdi = r => { for (const x of fs.readdirSync(path.join(K, r), { withFileTypes: true })) { const c = r + '/' + x.name; if (x.isDirectory()) { projdi(c); continue; } if (/\.map$/.test(c)) continue; n++; let b = null; try { b = fs.readFileSync(path.join(f, c)); } catch { } if (!b || !b.equals(fs.readFileSync(path.join(K, c)))) { zle++; console.log(b ? 'LIŠÍ SE' : 'CHYBÍ', c); } } };
+projdi('src'); projdi('ui'); console.log(`balíček ${JSON.parse(fs.readFileSync(path.join(f, 'package.json'), 'utf8')).version}: porovnáno ${n} souborů, rozdílů ${zle}`); process.exit(zle || n < 40 ? 1 : 0);
