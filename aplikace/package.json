@@ -4,7 +4,7 @@
   "version": "0.9.3",
   "description": "Hlasový asistent pro Windows",
   "main": "src/main.js",
-  "author": "sebbzq1",
+  "author": "sebbzq1-oss",
   "private": true,
   "scripts": {
     "start": "electron ."

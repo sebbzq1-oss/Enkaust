@@ -84,7 +84,7 @@ What was **not tested** is listed at the end of [SECURITY-LOG.md](SECURITY-LOG.m
 
 ## Author and licence
 
-Made by **sebbzq1**.
+Made by **sebbzq1-oss**.
 
 There is no open-source licence. All rights are reserved: you may read the code here, but copying, changing, distributing or selling it needs the author's permission. You may build the app and try it on your own computer.
 
